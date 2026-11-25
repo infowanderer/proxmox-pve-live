@@ -26,8 +26,9 @@ apt-get install $APT_OPTS \
     gnupg \
     wget \
     curl \
-    solaar \
-    synaptic
+    synaptic \
+    gnome-disk-utility \
+    flatpak
 
 # Install minimal LXDE desktop environment
 apt-get install $APT_OPTS \
@@ -41,33 +42,29 @@ apt-get install $APT_OPTS \
 # Install desktop applications
 apt-get install $APT_OPTS \
     lxterminal \
-    galculator \
-    keepassxc \
+    keepassxc-full \
+    kleopatra \
     firefox-esr
-    
+
 # Install additional applications
 apt-get install $APT_OPTS \
-    gocryptfs \
-    sirikali \
-    rclone \
-    rclone-browser
+    gnome-software \
+    gnome-software-plugin-deb \
+    gnome-software-plugin-flatpak \
+    gnome-software-plugin-fwupd \
 
 # Install security applications
 apt-get install $APT_OPTS \
     lynis \
     tiger \
-    tiger-otheros \
     secure-delete \
-    pass \
-    tomb \
-    pass-extension-tomb \
     firejail \
     firejail-profiles \
     firetools \
     debsecan \
     yasat \
     gocryptfs \
-    cryfs
+    sirikali
 
 # Install networking utilities
 apt-get install $APT_OPTS \
