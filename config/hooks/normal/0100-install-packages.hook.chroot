@@ -31,17 +31,22 @@ apt-get install $APT_OPTS \
     flatpak
 
 # Install minimal LXDE desktop environment
-apt-get install $APT_OPTS \
-    lxde-core \
-    lxde-icon-theme \
-    lxde-settings-daemon \
-    lxappearance \
-    desktop-base \
-    xserver-xorg
+apt-get install -y \
+	enlightenment \
+	enlightenment-data \
+	x-display-manager \
+	gdb
+#    lxde-core \
+#    lxde-icon-theme \
+#    lxde-settings-daemon \
+#    lxappearance \
+#    desktop-base \
+#    xserver-xorg
 
 # Install desktop applications
 apt-get install $APT_OPTS \
-    lxterminal \
+#    lxterminal \
+	terminology \
     keepassxc-full \
     kleopatra \
     firefox-esr
