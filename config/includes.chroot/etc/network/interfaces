@@ -5,6 +5,8 @@ iface eth0 inet manual
 
 iface eth1 inet manual
 
+iface eth2 inet manual
+
 
 # Uncomment the line below to bring up wlan0 at boot and auto obtain IP via DHCP
 #auto wlan0
@@ -18,7 +20,7 @@ auto vmbr0
 iface vmbr0 inet dhcp
 #        address 192.168.0.250/24
 #        gateway 192.168.0.1
-        bridge-ports eth0 eth1
+        bridge-ports eth1 eth2
         bridge-stp off
         bridge-fd 0
 
