@@ -33,9 +33,9 @@ apt-get install $APT_OPTS \
 # Install minimal LXDE desktop environment
 apt-get install -y \
 	enlightenment \
-	enlightenment-data \
-	x-display-manager \
-	gdb
+#	enlightenment-data \
+#	x-display-manager \
+#	gdb
 #    lxde-core \
 #    lxde-icon-theme \
 #    lxde-settings-daemon \
