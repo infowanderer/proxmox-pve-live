@@ -43,13 +43,13 @@ jobs:
       - name: Build ISO
         run: |
           lb config && lb build
-          mv live-image-amd64.hybrid.iso pve-9_live_lxde.iso
+          mv live-image-amd64.hybrid.iso pve-9_live_enlightenment.iso
           
       - name: Upload artifacts
         uses: actions/upload-artifact@v5
         with:
-          name: pve-9_live_lxde.iso
-          path: pve-9_live_lxde.iso
+          name: pve-9_live_enlightenment.iso
+          path: pve-9_live_enlightenment.iso
           
       - name: Create Release
         if: github.event.inputs.release_tag != ''
@@ -58,9 +58,9 @@ jobs:
         run: |
           date_str="$(date -u +%Y-%m-%d)"
           title="Build: ${date_str}"
-          notes="Proxmox VE 9 Live ISO with minimal LXDE desktop"
+          notes="Proxmox VE 9 Live ISO with Enlightenment desktop"
           tag=${{ github.event.inputs.release_tag }}
           gh release create $tag \
             --title "$title" \
             --notes "$notes" \
-            pve-9_live_lxde.iso
+            pve-9_live_enlightenment.iso
