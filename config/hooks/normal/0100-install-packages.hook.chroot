@@ -30,23 +30,21 @@ apt-get install $APT_OPTS \
     gnome-disk-utility \
     flatpak
 
-# Install minimal LXDE desktop environment
+# Install minimal Enlightenment desktop environment
 apt-get install -y \
+	bluez \
+	pulseaudio-module-bluetooth \
 	enlightenment \
-#	enlightenment-data \
-#	x-display-manager \
-#	gdb
-#    lxde-core \
-#    lxde-icon-theme \
-#    lxde-settings-daemon \
-#    lxappearance \
-#    desktop-base \
-#    xserver-xorg
+	terminology \
+	pcmanfm \
+	lightdm \
+	lightdm-gtk-greeter \
+	upower \
+    desktop-base \
+    xserver-xorg
 
 # Install desktop applications
 apt-get install $APT_OPTS \
-#    lxterminal \
-	terminology \
     keepassxc-full \
     kleopatra \
     firefox-esr
@@ -57,17 +55,20 @@ apt-get install $APT_OPTS \
     gnome-software-plugin-deb \
     gnome-software-plugin-flatpak \
     gnome-software-plugin-fwupd \
+    adwaita-icon-theme
 
 # Install security applications
 apt-get install $APT_OPTS \
     lynis \
     tiger \
-    secure-delete \
+    yasat \
+    debsecan \
+    apt-listbugs debsums \
+    fail2ban samhain \
+    secure-delete aide \
     firejail \
     firejail-profiles \
     firetools \
-    debsecan \
-    yasat \
     gocryptfs \
     sirikali
 
@@ -80,5 +81,9 @@ apt-get install $APT_OPTS \
     dnsmasq \
     isc-dhcp-client \
     wpasupplicant \
+    wpagui \
     iw \
-    wireguard-tools
+    wireguard-tools \
+    connman \
+    connman-gtk \
+    connman-vpn
