@@ -6,6 +6,10 @@
 # Exit on error
 set -e
 
+# Never prompt: chroot hooks run with no stdin, so any interactive
+# dpkg/debconf question aborts the build
+export DEBIAN_FRONTEND=noninteractive
+
 # Add Proxmox VE repository
 cat > /etc/apt/sources.list.d/pve-nosub-repo.sources << EOL
 Types: deb
@@ -23,10 +27,10 @@ wget https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg \
 apt-get update
 
 # Installing Proxmox VE kernel
-apt-get install -y proxmox-default-kernel
+apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold proxmox-default-kernel
 
 # Installing Proxmox VE packages
-DEBIAN_FRONTEND=noninteractive apt-get install -y \
+apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
   proxmox-ve \
   postfix \
   open-iscsi \

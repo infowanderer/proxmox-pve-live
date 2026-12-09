@@ -110,7 +110,7 @@ These instructions focus on creating the ext4 persistence partition on a USB dri
    - Download and extract 7-zip: https://www.7-zip.org/a/7z2501-mac.tar.xz
    ```
    cd ~/Downloads/7z2501-mac
-   ./7zz x ~/Downloads/pve-9_live_lxde.iso -o/Volumes/PVE-LIVE && sync
+   ./7zz x ~/Downloads/pve-9_live_enlightenment.iso -o/Volumes/PVE-LIVE && sync
    diskutil unmountDisk /dev/diskX
    ```
 

@@ -1,0 +1,240 @@
+diff --git a/.github/workflows/build.yml b/.github/workflows/build.yml
+index c8ed9f4..e77b667 100644
+--- a/.github/workflows/build.yml
++++ b/.github/workflows/build.yml
+@@ -43,13 +43,13 @@ jobs:
+       - name: Build ISO
+         run: |
+           lb config && lb build
+-          mv live-image-amd64.hybrid.iso pve-9_live_lxde.iso
++          mv live-image-amd64.hybrid.iso pve-9_live_enlightenment.iso
+           
+       - name: Upload artifacts
+         uses: actions/upload-artifact@v5
+         with:
+-          name: pve-9_live_lxde.iso
+-          path: pve-9_live_lxde.iso
++          name: pve-9_live_enlightenment.iso
++          path: pve-9_live_enlightenment.iso
+           
+       - name: Create Release
+         if: github.event.inputs.release_tag != ''
+@@ -58,9 +58,9 @@ jobs:
+         run: |
+           date_str="$(date -u +%Y-%m-%d)"
+           title="Build: ${date_str}"
+-          notes="Proxmox VE 9 Live ISO with minimal LXDE desktop"
++          notes="Proxmox VE 9 Live ISO with Enlightenment desktop"
+           tag=${{ github.event.inputs.release_tag }}
+           gh release create $tag \
+             --title "$title" \
+             --notes "$notes" \
+-            pve-9_live_lxde.iso
++            pve-9_live_enlightenment.iso
+diff --git a/CHANGES.md b/CHANGES.md
+new file mode 100644
+index 0000000..dd247ac
+--- /dev/null
++++ b/CHANGES.md
+@@ -0,0 +1,73 @@
++# pve-live, Enlightenment edition
++
++Fork of [LongQT-sea/pve-live](https://github.com/LongQT-sea/pve-live) (Proxmox VE 9
++live ISO, Debian 13 trixie, live-build) with the LXDE desktop replaced by
++Enlightenment. Everything else — PVE install, persistence, networking,
++GitHub Actions build — is untouched.
++
++## Build fix (2026-12-09)
++
++The first build failed in `0100-install-packages.hook.chroot`: dpkg hit an
++interactive prompt while configuring lightdm, and chroot hooks run with no
++stdin, so dpkg got EOF and returned error 1 — killing the build before any
++ISO was produced (the `mv: cannot stat 'live-image-amd64.hybrid.iso'`
++error was only the follow-on). Fix, applied here:
++
++- `0100` and `0200` hooks now run apt with
++  `DEBIAN_FRONTEND=noninteractive` and
++  `-o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold`,
++  so no conffile or debconf prompt can ever stall the build. (The
++  upstream hooks ran plain `apt-get install -y` and got away with it
++  only because none of the LXDE packages prompt on a fresh install.)
++- The LightDM autologin config is now written by the `9999` hook instead
++  of being shipped via `includes.chroot`, so no lightdm config file can
++  pre-exist when dpkg configures the package.
++
++## What changed
++
++1. **`config/hooks/normal/0100-install-packages.hook.chroot`** — the desktop
++   block now installs `enlightenment` (0.27.1 in trixie), `terminology`
++   (E's terminal), `pcmanfm` (Enlightenment ships no file manager),
++   `adwaita-icon-theme` (GTK apps need an icon theme; the build uses
++   `--no-install-recommends`, so nothing pulls one in otherwise),
++   `lightdm` + `lightdm-gtk-greeter`, and `upower`. Removed: `lxde-core`,
++   `lxde-icon-theme`, `lxde-settings-daemon`, `lxappearance`, `lxterminal`.
++   Kept: `xserver-xorg`, `desktop-base`, `firefox-esr`, `galculator`.
++2. **`config/hooks/normal/9999-final-touch.hook.chroot`** — now also
++   creates `/etc/lightdm/lightdm.conf.d/50-autologin.conf`, autologin-ing
++   the `user` account straight into the Enlightenment session, so the ISO
++   boots to the desktop. Note: the upstream repo ships no display manager
++   at all (no LightDM/LXDM/SDDM, no `xinit`), so its LXDE build boots to
++   a console login; this fixes that properly rather than working around
++   it. The config is written by the hook (after lightdm is installed)
++   rather than shipped via `includes.chroot`, so no lightdm config file
++   pre-exists when dpkg configures the package.
++3. **`.github/workflows/build.yml`** — artifact renamed to
++   `pve-9_live_enlightenment.iso`, release notes updated. The workflow
++   itself (Debian 13 container, `lb config && lb build`, artifact upload,
++   optional release) is unchanged.
++4. **`README.md`** — LXDE mentions swapped to Enlightenment.
++
++A unified diff of all of the above is in `enlightenment.patch`
++(`git apply enlightenment.patch` on a clean checkout of upstream).
++
++## How to use
++
++1. Fork [LongQT-sea/pve-live](https://github.com/LongQT-sea/pve-live) on
++   GitHub, or push this tree to a new repo.
++2. Enable Actions on the repo, run the **Build ISO** workflow, and grab
++   the ISO from the run's artifacts (or pass a tag to cut a release).
++3. Boot it. First login shows Enlightenment's one-time setup wizard —
++   pick the "Standard" profile. With a persistence partition configured,
++   it won't ask again.
++
++## Known notes
++
++- X11 session, not Wayland: E 0.27's Wayland support is still
++  experimental; `xserver-xorg` was already in the build.
++- No network GUI: networking is still ifupdown2 + wpa_supplicant, as
++  upstream. E's network module needs ConnMan, which isn't installed. For
++  a WiFi GUI later, add `connman` + `econnman`, or re-add
++  NetworkManager (which the PVE hook currently purges).
++- Passwords are still `live` for both `user` and `root` (upstream
++  default, set in `9999-final-touch.hook.chroot`).
+diff --git a/README.md b/README.md
+index 6198ca9..6aaa7cc 100644
+--- a/README.md
++++ b/README.md
+@@ -5,7 +5,7 @@
+ * Use it to test Proxmox VE without installing it.
+ * Or create a portable USB to run a live Proxmox VE system.
+ * Dual boot with Windows in a single SSD.
+-* Lightweight LXDE desktop environment preconfigured.
++* Enlightenment desktop environment preconfigured.
+ 
+ ---
+ 
+@@ -102,7 +102,7 @@ For detailed platform-specific instructions, see [persistence-setup.md](./persis
+    ```
+ 4. After building, rename the ISO:
+    ```
+-   mv live-image-amd64.hybrid.iso proxmox-ve_9.0_lxde_live.iso
++   mv live-image-amd64.hybrid.iso proxmox-ve_9.0_enlightenment_live.iso
+    ```
+ 5. Cleanup before the next build:
+    ```
+diff --git a/config/hooks/normal/0100-install-packages.hook.chroot b/config/hooks/normal/0100-install-packages.hook.chroot
+index ddcfa83..0226aa6 100644
+--- a/config/hooks/normal/0100-install-packages.hook.chroot
++++ b/config/hooks/normal/0100-install-packages.hook.chroot
+@@ -5,7 +5,11 @@
+ # Exit on error
+ set -e
+ 
+-APT_OPTS="-y --no-install-recommends"
++# Never prompt: chroot hooks run with no stdin, so any interactive
++# dpkg/debconf question aborts the build (this bit us with lightdm)
++export DEBIAN_FRONTEND=noninteractive
++
++APT_OPTS="-y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+ 
+ # Update package lists
+ apt-get update
+@@ -27,18 +31,20 @@ apt-get install $APT_OPTS \
+     wget \
+     curl
+ 
+-# Install minimal LXDE desktop environment
++# Install Enlightenment desktop environment (X11 session)
+ apt-get install $APT_OPTS \
+-    lxde-core \
+-    lxde-icon-theme \
+-    lxde-settings-daemon \
+-    lxappearance \
++    enlightenment \
++    terminology \
++    pcmanfm \
++    adwaita-icon-theme \
+     desktop-base \
+-    xserver-xorg
++    xserver-xorg \
++    lightdm \
++    lightdm-gtk-greeter \
++    upower
+ 
+ # Install desktop applications
+ apt-get install $APT_OPTS \
+-    lxterminal \
+     galculator \
+     firefox-esr
+ 
+diff --git a/config/hooks/normal/0200-install-proxmox.hook.chroot b/config/hooks/normal/0200-install-proxmox.hook.chroot
+index 31d5dd8..e530833 100644
+--- a/config/hooks/normal/0200-install-proxmox.hook.chroot
++++ b/config/hooks/normal/0200-install-proxmox.hook.chroot
+@@ -6,6 +6,10 @@
+ # Exit on error
+ set -e
+ 
++# Never prompt: chroot hooks run with no stdin, so any interactive
++# dpkg/debconf question aborts the build
++export DEBIAN_FRONTEND=noninteractive
++
+ # Add Proxmox VE repository
+ cat > /etc/apt/sources.list.d/pve-nosub-repo.sources << EOL
+ Types: deb
+@@ -23,10 +27,10 @@ wget https://enterprise.proxmox.com/debian/proxmox-archive-keyring-trixie.gpg \
+ apt-get update
+ 
+ # Installing Proxmox VE kernel
+-apt-get install -y proxmox-default-kernel
++apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold proxmox-default-kernel
+ 
+ # Installing Proxmox VE packages
+-DEBIAN_FRONTEND=noninteractive apt-get install -y \
++apt-get install -y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+   proxmox-ve \
+   postfix \
+   open-iscsi \
+diff --git a/config/hooks/normal/9999-final-touch.hook.chroot b/config/hooks/normal/9999-final-touch.hook.chroot
+index 0604c04..2f47c67 100644
+--- a/config/hooks/normal/9999-final-touch.hook.chroot
++++ b/config/hooks/normal/9999-final-touch.hook.chroot
+@@ -46,3 +46,15 @@ cat <<EOF >> /etc/systemd/journald.conf
+ Storage=volatile
+ ForwardToSyslog=no
+ EOF
++
++# Autologin the live user straight into Enlightenment.
++# Created here, after lightdm is installed, rather than shipped via
++# includes.chroot — so no lightdm config file pre-exists when
++# dpkg configures the package.
++mkdir -p /etc/lightdm/lightdm.conf.d
++cat > /etc/lightdm/lightdm.conf.d/50-autologin.conf << EOF
++# Autologin the live user straight into Enlightenment
++[Seat:*]
++autologin-user=user
++autologin-session=enlightenment
++EOF
+diff --git a/persistence-setup.md b/persistence-setup.md
+index d5ae1f6..4dc310f 100644
+--- a/persistence-setup.md
++++ b/persistence-setup.md
+@@ -110,7 +110,7 @@ These instructions focus on creating the ext4 persistence partition on a USB dri
+    - Download and extract 7-zip: https://www.7-zip.org/a/7z2501-mac.tar.xz
+    ```
+    cd ~/Downloads/7z2501-mac
+-   ./7zz x ~/Downloads/pve-9_live_lxde.iso -o/Volumes/PVE-LIVE && sync
++   ./7zz x ~/Downloads/pve-9_live_enlightenment.iso -o/Volumes/PVE-LIVE && sync
+    diskutil unmountDisk /dev/diskX
+    ```
+ 

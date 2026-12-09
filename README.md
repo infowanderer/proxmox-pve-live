@@ -5,7 +5,11 @@
 * Use it to test Proxmox VE without installing it.
 * Or create a portable USB to run a live Proxmox VE system.
 * Dual boot with Windows in a single SSD.
+<<<<<<< HEAD
 * Lightweight Enlightenment desktop environment preconfigured.
+=======
+* Enlightenment desktop environment preconfigured.
+>>>>>>> 05cb205 (Updated workflow to be noninterasctive)
 
 ---
 
@@ -102,7 +106,11 @@ For detailed platform-specific instructions, see [persistence-setup.md](./persis
    ```
 4. After building, rename the ISO:
    ```
+<<<<<<< HEAD
    mv live-image-amd64.hybrid.iso pve-9_live_enlightenment.iso
+=======
+   mv live-image-amd64.hybrid.iso proxmox-ve_9.0_enlightenment_live.iso
+>>>>>>> 05cb205 (Updated workflow to be noninterasctive)
    ```
 5. Cleanup before the next build:
    ```

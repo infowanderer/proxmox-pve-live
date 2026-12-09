@@ -46,3 +46,15 @@ cat <<EOF >> /etc/systemd/journald.conf
 Storage=volatile
 ForwardToSyslog=no
 EOF
+
+# Autologin the live user straight into Enlightenment.
+# Created here, after lightdm is installed, rather than shipped via
+# includes.chroot — so no lightdm config file pre-exists when
+# dpkg configures the package.
+mkdir -p /etc/lightdm/lightdm.conf.d
+cat > /etc/lightdm/lightdm.conf.d/50-autologin.conf << EOF
+# Autologin the live user straight into Enlightenment
+[Seat:*]
+autologin-user=user
+autologin-session=enlightenment
+EOF

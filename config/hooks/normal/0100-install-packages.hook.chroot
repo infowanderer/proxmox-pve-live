@@ -5,7 +5,13 @@
 # Exit on error
 set -e
 
-APT_OPTS="-y --no-install-recommends"
+# Never prompt: chroot hooks run with no stdin, so any interactive
+# dpkg/debconf question aborts the build (this bit us with lightdm)
+export DEBIAN_FRONTEND=noninteractive
+
+APT_OPTS="-y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
+
+APT_YES_OPTS="-y -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold"
 
 # Update package lists
 apt-get update
@@ -30,6 +36,7 @@ apt-get install $APT_OPTS \
     gnome-disk-utility \
     flatpak
 
+<<<<<<< HEAD
 # Install minimal Enlightenment desktop environment
 apt-get install -y \
 	bluez \
@@ -45,6 +52,23 @@ apt-get install -y \
 
 # Install desktop applications
 apt-get install $APT_OPTS \
+=======
+# Install Enlightenment desktop environment (X11 session)
+apt-get install $APT_YES_OPTS \
+    enlightenment \
+    terminology \
+    pcmanfm \
+    adwaita-icon-theme \
+    desktop-base \
+    xserver-xorg \
+    lightdm \
+    lightdm-gtk-greeter \
+    upower
+
+# Install desktop applications
+apt-get install $APT_OPTS \
+    galculator \
+>>>>>>> 05cb205 (Updated workflow to be noninterasctive)
     keepassxc-full \
     kleopatra \
     firefox-esr
