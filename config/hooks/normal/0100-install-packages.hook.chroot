@@ -36,23 +36,6 @@ apt-get install $APT_OPTS \
     gnome-disk-utility \
     flatpak
 
-<<<<<<< HEAD
-# Install minimal Enlightenment desktop environment
-apt-get install -y \
-	bluez \
-	pulseaudio-module-bluetooth \
-	enlightenment \
-	terminology \
-	pcmanfm \
-	lightdm \
-	lightdm-gtk-greeter \
-	upower \
-    desktop-base \
-    xserver-xorg
-
-# Install desktop applications
-apt-get install $APT_OPTS \
-=======
 # Install Enlightenment desktop environment (X11 session)
 apt-get install $APT_YES_OPTS \
     enlightenment \
@@ -68,7 +51,6 @@ apt-get install $APT_YES_OPTS \
 # Install desktop applications
 apt-get install $APT_OPTS \
     galculator \
->>>>>>> 05cb205 (Updated workflow to be noninterasctive)
     keepassxc-full \
     kleopatra \
     firefox-esr
@@ -79,20 +61,17 @@ apt-get install $APT_OPTS \
     gnome-software-plugin-deb \
     gnome-software-plugin-flatpak \
     gnome-software-plugin-fwupd \
-    adwaita-icon-theme
 
 # Install security applications
 apt-get install $APT_OPTS \
     lynis \
     tiger \
-    yasat \
-    debsecan \
-    apt-listbugs debsums \
-    fail2ban samhain \
-    secure-delete aide \
+    secure-delete \
     firejail \
     firejail-profiles \
     firetools \
+    debsecan \
+    yasat \
     gocryptfs \
     sirikali
 
@@ -105,9 +84,5 @@ apt-get install $APT_OPTS \
     dnsmasq \
     isc-dhcp-client \
     wpasupplicant \
-    wpagui \
     iw \
-    wireguard-tools \
-    connman \
-    connman-gtk \
-    connman-vpn
+    wireguard-tools
