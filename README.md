@@ -5,12 +5,12 @@
 * Use it to test Proxmox VE without installing it.
 * Or create a portable USB to run a live Proxmox VE system.
 * Dual boot with Windows in a single SSD.
-* Lightweight LXDE desktop environment preconfigured.
+* Lightweight Enlightenment desktop environment preconfigured.
 
 ---
 
 ## Usage
-- Get the prebuild PVE-Live ISO here: [Release page](https://github.com/LongQT-sea/pve-live/releases)
+- Get the prebuild PVE-Live ISO here: [Release page](https://github.com/infowanderer/proxmox-pve-live/releases)
 - Or build your own: [How to build](#how-to-build)
 
 > [!Important]
@@ -89,7 +89,7 @@ For detailed platform-specific instructions, see [persistence-setup.md](./persis
 **Steps:**
 1. Clone the repository:
    ```
-   git clone https://github.com/LongQT-sea/pve-live.git
+   git clone https://github.com/infowanderer/proxmox-pve-live.git
    cd pve-live
    ```
 2. Customization (optional)
@@ -102,7 +102,7 @@ For detailed platform-specific instructions, see [persistence-setup.md](./persis
    ```
 4. After building, rename the ISO:
    ```
-   mv live-image-amd64.hybrid.iso proxmox-ve_9.0_lxde_live.iso
+   mv live-image-amd64.hybrid.iso pve-9_live_enlightenment.iso
    ```
 5. Cleanup before the next build:
    ```
